@@ -1,6 +1,4 @@
-"""
-This module contains class to define a RPC communications
-"""
+"""This module contains class to define a RPC communications"""
 
 import logging
 from abc import abstractmethod
@@ -113,9 +111,7 @@ class RPCHandler:
 
 
 class RPC:
-    """
-    RPC class can be used to have extra feature, like bot data, and access to DB data
-    """
+    """RPC class can be used to have extra feature, like bot data, and access to DB data"""
 
     # Bind _fiat_converter if needed
     _fiat_converter: CryptoToFiatConverter | None = None
@@ -311,9 +307,7 @@ class RPC:
     def _rpc_status_table(
         self, stake_currency: str, fiat_display_currency: str
     ) -> tuple[list, list, float, float]:
-        """
-        :return: list of trades, list of columns, sum of fiat profit
-        """
+        """:return: list of trades, list of columns, sum of fiat profit"""
         nonspot = self._config.get("trading_mode", TradingMode.SPOT) != TradingMode.SPOT
         if not Trade.get_open_trades():
             raise RPCException("no active trade")
@@ -397,9 +391,7 @@ class RPC:
         fiat_display_currency: str,
         timeunit: str = "days",
     ) -> dict[str, Any]:
-        """
-        :param timeunit: Valid entries are 'days', 'weeks', 'months'
-        """
+        """:param timeunit: Valid entries are 'days', 'weeks', 'months'"""
         start_date = datetime.now(UTC).date()
         if timeunit == "weeks":
             start_date = start_date - timedelta(days=start_date.weekday())  # Monday
@@ -503,9 +495,7 @@ class RPC:
         }
 
     def _rpc_stats(self) -> dict[str, Any]:
-        """
-        Generate generic stats for trades in database
-        """
+        """Generate generic stats for trades in database"""
 
         def trade_win_loss(trade):
             if trade.close_profit > 0:
@@ -619,9 +609,7 @@ class RPC:
         start_date: datetime | None = None,
         direction: str | None = None,
     ) -> dict[str, Any]:
-        """
-        Returns cumulative profit statistics, with optional direction filter (long/short)
-        """
+        """Returns cumulative profit statistics, with optional direction filter (long/short)"""
         start_date = dt_from_ts(0) if start_date is None else start_date
 
         trade_filter = (
@@ -1028,9 +1016,7 @@ class RPC:
         return {"status": "Reloading config ..."}
 
     def _rpc_pause(self) -> dict[str, str]:
-        """
-        Handler to pause trading (stop entering new trades), but handle open trades gracefully.
-        """
+        """Pause trading (stop entering new trades), but handle open trades gracefully."""
         if self._freqtrade.state == State.RUNNING:
             self._freqtrade.state = State.PAUSED
 
@@ -1747,7 +1733,9 @@ class RPC:
 
             annotations = []
             if config.get("strategy"):
-                strategy.dp = DataProvider(config, exchange=exchange, pairlists=None)
+                strategy.dp = DataProvider(
+                    config, exchange=exchange, pairlists=None, download_history=live
+                )
                 strategy.ft_bot_start()
 
                 df_analyzed = strategy.analyze_ticker(data, {"pair": pair})

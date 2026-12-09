@@ -1,8 +1,6 @@
 # pragma pylint: disable=too-many-instance-attributes, pointless-string-statement
 
-"""
-This module contains the hyperopt logic
-"""
+"""This module contains the hyperopt logic"""
 
 import gc
 import logging
@@ -84,14 +82,8 @@ class Hyperopt:
         return str(config["user_data_dir"] / "hyperopt.lock")
 
     def clean_hyperopt(self) -> None:
-        """
-        Remove hyperopt temporary, result, and index files before a new run.
-        """
-        for f in [
-            self.data_pickle_file,
-            self.results_file,
-            HyperoptIndex.path_for(self.results_file),
-        ]:
+        """Remove hyperopt pickle files to restart hyperopt."""
+        for f in [self.data_pickle_file, self.results_file]:
             p = Path(f)
             if p.is_file():
                 logger.info(f"Removing `{p}`.")
@@ -212,9 +204,7 @@ class Hyperopt:
         return asked_non_tried, [False for _ in range(len(asked_non_tried))]
 
     def evaluate_result(self, val: dict[str, Any], current: int, is_random: bool):
-        """
-        Evaluate results returned from generate_optimizer
-        """
+        """Evaluate results returned from generate_optimizer"""
         val["current_epoch"] = current
         val["is_initial_point"] = current <= INITIAL_POINTS
 

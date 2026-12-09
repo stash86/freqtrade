@@ -18,6 +18,7 @@ from tests.conftest import (
     log_has,
     log_has_re,
 )
+from tests.conftest_trades_usdt import mock_trade_usdt_5
 
 
 spot, margin, futures = TradingMode.SPOT, TradingMode.MARGIN, TradingMode.FUTURES
@@ -565,6 +566,38 @@ def test_update_market_order(market_buy_order_usdt, market_sell_order_usdt, fee,
         r"open_rate=2, open_since=.*\).",
         caplog,
     )
+
+
+@pytest.mark.usefixtures("init_persistence")
+@pytest.mark.parametrize(
+    "status,filled,sl_hit",
+    [
+        ("canceled", None, False),
+        ("expired", None, False),
+        ("canceled", 0.0, False),
+        ("canceled", 5.0, True),
+        ("closed", 10.0, True),
+        # Some exchanges don't provide filled for triggered stoploss orders
+        ("closed", None, True),
+    ],
+)
+def test_update_trade_stoploss_order(fee, status, filled, sl_hit):
+    trade = mock_trade_usdt_5(fee, is_short=False)
+    trade.stop_loss = 1.8
+    trade.exit_reason = "exit_signal"
+    trade.close_rate_requested = 2.2
+    sl_order = trade.select_order("stoploss", None)
+    sl_order.status = status
+    sl_order.filled = filled
+    sl_order.average = 1.8 if filled else None
+    sl_order.order_filled_date = dt_now() if filled else None
+    trade.update_trade(sl_order)
+    if sl_hit:
+        assert trade.exit_reason == "stoploss_on_exchange"
+        assert trade.close_rate_requested == 1.8
+    else:
+        assert trade.exit_reason == "exit_signal"
+        assert trade.close_rate_requested == 2.2
 
 
 @pytest.mark.parametrize(
@@ -1358,6 +1391,7 @@ def test_get_open(fee, is_short, use_db):
     create_mock_trades(fee, is_short, use_db)
     assert len(Trade.get_open_trades()) == 4
     assert Trade.get_open_trade_count() == 4
+    assert Trade.get_trade_count() == 6
 
     Trade.use_db = True
 
@@ -1371,6 +1405,7 @@ def test_get_open_lev(fee, use_db):
     create_mock_trades_with_leverage(fee, use_db)
     assert len(Trade.get_open_trades()) == 5
     assert Trade.get_open_trade_count() == 5
+    assert Trade.get_trade_count() == 8
 
     Trade.use_db = True
 
@@ -2281,9 +2316,7 @@ def test_select_order_only_filled_reversed_iteration(fee):
 
 @pytest.mark.usefixtures("init_persistence")
 def test_select_order_only_filled_false_ignores_status(fee):
-    """
-    Test that when only_filled=False, status and filled amount don't matter.
-    """
+    """Test that when only_filled=False, status and filled amount don't matter."""
     create_mock_trades(fee, False)
     trades = Trade.get_trades().all()
     trade = trades[1]
@@ -3110,9 +3143,7 @@ def test_recalc_trade_from_orders_dca(data) -> None:
 )
 @pytest.mark.usefixtures("init_persistence")
 def test_close_rate_for_roi(fee, is_short, lev, trading_mode):
-    """
-    Ensure calc_close_rate_for_roi is consistent with calc_profit_ratio.
-    """
+    """Ensure calc_close_rate_for_roi is consistent with calc_profit_ratio."""
     open_dt = datetime.fromisoformat("2022-01-01 00:00:00")
     trade_duration = timedelta(days=10)
     trade = Trade(

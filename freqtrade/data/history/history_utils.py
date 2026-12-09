@@ -207,7 +207,7 @@ def _load_cached_data_for_updating(
         timeframe=timeframe,
         timerange=None,
         fill_missing=False,
-        drop_incomplete=True,
+        drop_incomplete=False,
         warn_no_data=False,
         candle_type=candle_type,
     )
@@ -715,9 +715,7 @@ def download_data(
     *,
     progress_tracker: CustomProgress | None = None,
 ) -> None:
-    """
-    Download data function. Used from both cli and API.
-    """
+    """Download data function. Used from both cli and API."""
     exchange.validate_trading_mode_and_margin_mode(
         config.get("trading_mode", TradingMode.SPOT), None, allow_none_margin_mode=True
     )
