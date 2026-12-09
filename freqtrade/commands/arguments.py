@@ -1,6 +1,4 @@
-"""
-This module contains the argument manager class
-"""
+"""This module contains the argument manager class"""
 
 from argparse import ArgumentParser, Namespace, _ArgumentGroup
 from copy import deepcopy
@@ -326,9 +324,7 @@ NO_CONF_ALLOWED = ["create-userdir", "list-exchanges", "new-strategy"]
 
 
 class Arguments:
-    """
-    Arguments Class. Manage the arguments received by the cli
-    """
+    """Arguments Class. Manage the arguments received by the cli"""
 
     def __init__(self, args: list[str] | None) -> None:
         self.args = args
@@ -346,9 +342,7 @@ class Arguments:
         return vars(self._parsed_arg)
 
     def _parse_args(self) -> Namespace:
-        """
-        Parses given arguments and returns an argparse Namespace instance.
-        """
+        """Parses given arguments and returns an argparse Namespace instance."""
         parsed_arg = self.parser.parse_args(self.args)
 
         # Workaround issue in argparse with action='append' and default value
