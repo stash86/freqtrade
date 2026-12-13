@@ -119,6 +119,7 @@ ARGS_LIST_EXCHANGES = [
     "list_exchanges_all",
     "trading_mode",
     "dex_exchanges",
+    "list_exchanges_search",
     "list_exchanges_futures_options",
 ]
 

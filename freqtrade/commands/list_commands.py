@@ -26,6 +26,13 @@ def start_list_exchanges(args: dict[str, Any]) -> None:
     available_exchanges: list[ValidExchangesType] = list_available_exchanges(
         args["list_exchanges_all"]
     )
+    if search := args.get("list_exchanges_search"):
+        search = search.lower()
+        available_exchanges = [
+            e
+            for e in available_exchanges
+            if search in e["name"].lower() or search in e["classname"].lower()
+        ]
 
     if args["print_one_column"]:
         print("\n".join([e["classname"] for e in available_exchanges]))

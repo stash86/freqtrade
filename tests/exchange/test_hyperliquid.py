@@ -757,6 +757,13 @@ def test_hyperliquid_hip3_config_validation(default_conf_usdt, mocker, markets_h
     )
     assert exchange._get_configured_hip3_dexes() == ["xyz"]
 
+    # Duplicate DEXes are removed, order is kept
+    default_conf_usdt["exchange"]["hip3_dexes"] = ["xyz", "flx", "xyz"]
+    exchange = get_patched_exchange(
+        mocker, default_conf_usdt, api_mock, exchange="hyperliquid", mock_markets=markets_hip3
+    )
+    assert exchange._get_configured_hip3_dexes() == ["xyz", "flx"]
+
     # Invalid DEX
     default_conf_usdt["exchange"]["hip3_dexes"] = ["invalid_dex"]
     with pytest.raises(ConfigurationError, match="Invalid HIP-3 DEXes configured"):
