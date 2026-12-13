@@ -448,6 +448,11 @@ AVAILABLE_CLI_OPTIONS = {
         help="Print only DEX exchanges.",
         action="store_true",
     ),
+    "list_exchanges_search": Arg(
+        "--search",
+        help="Only show exchanges whose name or class name contains this text (case-insensitive).",
+        metavar="TEXT",
+    ),
     "list_exchanges_futures_options": Arg(
         "--ccxt-show-futures-options-exchanges",
         help=SUPPRESS,

@@ -105,8 +105,8 @@ class Hyperliquid(Exchange):
             raise OperationalException(e) from e
 
     def _get_configured_hip3_dexes(self) -> list[str]:
-        """Get list of configured HIP-3 DEXes."""
-        return self._config.get("exchange", {}).get("hip3_dexes", [])
+        """Get list of configured HIP-3 DEXes, without duplicates."""
+        return list(dict.fromkeys(self._config.get("exchange", {}).get("hip3_dexes", [])))
 
     def validate_config(self, config: dict) -> None:
         """Validate HIP-3 configuration at bot startup."""
