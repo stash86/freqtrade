@@ -211,7 +211,7 @@ def test_list_exchanges(capsys):
     assert re.search(r"Exchanges available for Freqtrade.*", captured.out)
     assert re.search(r".*binance.*", captured.out)
     assert re.search(r"\bkrakenfutures\b", captured.out)
-    assert not re.search(r"\bmyokx\b", captured.out)
+    assert not re.search(r"\bokxus\b", captured.out)
 
     # Search - case-insensitive, matching exchange name or class name
     args = [
@@ -2165,7 +2165,7 @@ def test_start_strategy_updater(mocker, tmp_path):
     pargs["config"] = None
     start_strategy_update(pargs)
     # Number of strategies in the test directory
-    assert sc_mock.call_count == 13
+    assert sc_mock.call_count == 14
 
     sc_mock.reset_mock()
     args = [
