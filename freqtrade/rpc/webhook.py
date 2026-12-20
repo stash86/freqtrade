@@ -75,6 +75,7 @@ class Webhook(RPCHandler):
             RPCMessageType.FULL_ANALYZED_DF,
             RPCMessageType.NEW_CANDLE,
             RPCMessageType.STRATEGY_MSG,
+            RPCMessageType.WALLET,
         ):
             # Don't fail for non-implemented types
             return None
