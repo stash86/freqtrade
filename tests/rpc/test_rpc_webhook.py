@@ -447,13 +447,22 @@ def test__send_msg_with_raw_format(default_conf, mocker, caplog):
 
 
 def test_send_msg_discord(default_conf, mocker):
-    default_conf["discord"] = {"enabled": True, "webhook_url": "https://webhookurl..."}
+    default_conf["discord"] = {
+        "enabled": True,
+        "webhook_url": "https://webhookurl...",
+        "exit_fill": {},
+    }
     msg_mock = MagicMock()
     mocker.patch("freqtrade.rpc.webhook.Webhook._send_msg", msg_mock)
     discord = Discord(RPC(get_patched_freqtradebot(mocker, default_conf)), default_conf)
 
     msg = {
         "type": RPCMessageType.EXIT_FILL,
+        "sub_trade": False,
+        "leverage": 1.0,
+        "stake_amount": 0.0032,
+        "min_profit": -0.05,
+        "max_profit": 0.25,
         "trade_id": 1,
         "exchange": "Binance",
         "pair": "ETH/BTC",
@@ -479,6 +488,8 @@ def test_send_msg_discord(default_conf, mocker):
     assert "title" in msg_mock.call_args_list[0][0][0]["embeds"][0]
     assert "color" in msg_mock.call_args_list[0][0][0]["embeds"][0]
     assert "fields" in msg_mock.call_args_list[0][0][0]["embeds"][0]
+    fields = msg_mock.call_args.args[0]["embeds"][0]["fields"]
+    assert {"name": "Max Profit %", "value": "25.00%", "inline": True} in fields
 
 
 def test_nested_payload_format(default_conf, mocker):
